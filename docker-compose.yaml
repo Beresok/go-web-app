@@ -1,0 +1,43 @@
+services:
+
+  db:
+    image: postgres:17-alpine
+    container_name: db
+    env_file:
+      - .env
+    environment:
+      - POSTGRES_USER=root
+      - POSTGRES_PASSWORD=root
+      - POSTGRES_DB=db
+    volumes:
+      - db:/var/lib/postgresql/data:cached
+    ports:
+      - "127.0.0.1:${DB_PORT}:5432"
+    networks:
+      - default
+
+  app:
+    image: app
+    container_name: app
+    env_file:
+      - .env
+    build:
+      context: .
+      ssh:
+        - default
+    expose:
+      - ${APP_PORT}
+    ports:
+      - ${APP_PORT}:${APP_PORT}
+    depends_on:
+      - db
+    networks:
+      - default
+
+volumes:
+  db:
+
+networks:
+  default:
+    name: gateway
+    external: true
